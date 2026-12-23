@@ -1,5 +1,5 @@
-// 酷我音乐（自建） v1.0.0 — 自建 MusicFree 插件，仅访问官方接口。
-// 生成时间：2026-12-23T16:33:53.356Z；源文件：musicfree-re/own/src/kuwo.js
+// 酷我音乐（自建） v1.0.0 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-23T16:41:52.201Z；源文件：musicfree-re/own/src/kuwo.js
 // 酷我音乐 —— 官方 www.kuwo.cn 搜索 + nmobi.kuwo.cn 取链，无第三方中转。
 const axios = require('axios');
 

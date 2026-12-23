@@ -1,5 +1,5 @@
-// 喜马拉雅（自建） v1.0.0 — 自建 MusicFree 插件，仅访问官方接口。
-// 生成时间：2026-12-23T16:33:53.353Z；源文件：musicfree-re/own/src/ximalaya.js
+// 喜马拉雅（自建） v1.0.0 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-23T16:41:52.198Z；源文件：musicfree-re/own/src/ximalaya.js
 // 喜马拉雅音乐 —— 仅使用 www.ximalaya.com 公开接口，无第三方中转。
 const axios = require('axios');
 

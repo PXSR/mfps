@@ -1,5 +1,5 @@
 {
-  "desc": "自建 MusicFree 插件（官方接口，无第三方中转）",
+  "desc": "自建 MusicFree 插件（优先官方接口，第三方依赖逐项标注）",
   "plugins": [
     {
       "name": "喜马拉雅（自建）",
@@ -42,6 +42,12 @@
       "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/kuwo.js",
       "version": "1.0.0",
       "description": "酷我官方搜索/取链；标准 128k、high 320k、super FLAC。"
+    },
+    {
+      "name": "汽水音乐（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/qishui.js",
+      "version": "1.0.0",
+      "description": "汽水官方匿名搜索；播放/歌词经 molan 明文解析（单一中转）。"
     }
   ]
 }

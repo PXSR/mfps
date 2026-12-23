@@ -1,0 +1,187 @@
+// 酷狗音乐（自建） v1.0.0 — 自建 MusicFree 插件，仅访问官方接口。
+// 生成时间：2026-12-23T16:27:31.296Z；源文件：musicfree-re/own/src/kugou.js
+// 酷狗音乐（自建）：官方 gateway.kugou.com，Android 签名 + /v5/url 取链。
+const axios = require('axios');
+const CryptoJS = require('crypto-js');
+
+const PLATFORM = 'kugou';
+const SOURCE = 'kugou-own';
+const BASE = 'https://gateway.kugou.com';
+const SALT = 'OIlwieks28dk2k092lksi2UIkp';
+const APPID = 1005;
+const CLIENTVER = 20489;
+const GUID = '550e8400-e29b-41d4-a716-446655440000';
+const MID = BigInt(`0x${CryptoJS.MD5(GUID).toString()}`).toString();
+const HEADERS = {
+  'User-Agent': 'Android15-1070-11083-46-0-DiscoveryDRADProtocol-wifi',
+  dfid: '-',
+  mid: MID,
+  'kg-rc': '1',
+  'kg-thash': '5d816a0',
+  'kg-rec': 1,
+  'kg-rf': 'B9EDA08A64250DEFFBCADDEE00F8F25F',
+};
+
+function text(v) {
+  return v === undefined || v === null ? '' : String(v);
+}
+
+function trim(v) {
+  return text(v).replace(/<[^>]*>/g, '').trim();
+}
+
+function sign(params) {
+  const body = Object.keys(params)
+    .sort()
+    .map((k) => `${k}=${typeof params[k] === 'object' ? JSON.stringify(params[k]) : params[k]}`)
+    .join('');
+  return CryptoJS.MD5(`${SALT}${body}${SALT}`).toString();
+}
+
+function baseParams() {
+  return {
+    dfid: '-',
+    mid: MID,
+    uuid: '-',
+    appid: APPID,
+    clientver: CLIENTVER,
+    clienttime: Math.floor(Date.now() / 1000),
+  };
+}
+
+function urlKey(hash) {
+  return CryptoJS.MD5(
+    `${text(hash).toLowerCase()}57ae12eb6890223e355ccfcb74edf70d${APPID}${MID}0`
+  ).toString();
+}
+
+async function search(keyword, page = 1, type = 'music') {
+  if (type !== 'music') {
+    return { isEnd: true, data: [] };
+  }
+  const params = {
+    ...baseParams(),
+    keyword: trim(keyword),
+    page: Math.max(1, page),
+    pagesize: 20,
+    platform: 'AndroidFilter',
+    iscorrection: 1,
+    privilegefilter: 0,
+    area_code: 1,
+    dopicfull: 1,
+  };
+  params.signature = sign(params);
+  const res = await axios.get(`${BASE}/v2/search/song`, {
+    params,
+    headers: { ...HEADERS, 'x-router': 'complexsearch.kugou.com', clienttime: params.clienttime },
+    timeout: 20000,
+  });
+  const list = res.data?.data?.lists || [];
+  return {
+    isEnd: list.length < 20,
+    data: list.map((x) => ({
+      platform: PLATFORM,
+      id: text(x.FileHash || x.MixSongID || x.SongID),
+      title: trim(x.SongName || x.OriSongName || x.FileName),
+      artist: trim(x.SingerName),
+      album: trim(x.AlbumName),
+      artwork: text(x.AlbumImage),
+      duration: Number(x.Duration) || 0,
+      raw: {
+        FileHash: text(x.FileHash),
+        HQFileHash: text(x.HQFileHash),
+        SQFileHash: text(x.SQFileHash),
+        AlbumID: Number(x.AlbumID) || 0,
+        ExtName: text(x.ExtName),
+      },
+    })),
+  };
+}
+
+async function getMediaSource(musicItem, quality = 'standard') {
+  const raw = musicItem?.raw || {};
+  const isHigh = quality === 'high';
+  const isSuper = quality === 'super';
+  const hasHigh = Boolean(raw.HQFileHash);
+  const hash = isSuper
+    ? raw.SQFileHash || raw.FileHash
+    : isHigh
+      ? raw.HQFileHash || raw.FileHash
+      : raw.FileHash;
+  if (!hash) {
+    return null;
+  }
+  const q = isSuper ? '9' : isHigh && hasHigh ? '320' : '128';
+  const params = {
+    ...baseParams(),
+    album_id: Number(raw.AlbumID) || 0,
+    area_code: 1,
+    hash: text(hash).toLowerCase(),
+    ssa_flag: 'is_fromtrack',
+    version: 11430,
+    page_id: 151369488,
+    quality: q,
+    album_audio_id: 0,
+    behavior: 'play',
+    pid: 2,
+    cmd: 26,
+    pidversion: 3001,
+    IsFreePart: 0,
+    ppage_id: '463467626,350369493,788954147',
+    cdnBackup: 1,
+    module: '',
+    clientver: 11430,
+  };
+  params.key = urlKey(hash);
+  params.signature = sign(params);
+  const res = await axios.get(`${BASE}/v5/url`, {
+    params,
+    headers: { ...HEADERS, 'x-router': 'trackercdn.kugou.com', clienttime: params.clienttime },
+    timeout: 20000,
+  });
+  const urls = res.data?.url || res.data?.backupUrl || [];
+  const url = Array.isArray(urls) ? urls[0] : urls;
+  if (!url) {
+    return null;
+  }
+  const rawBitrate = Number(res.data?.bitRate) || 0;
+  const bitrate = rawBitrate >= 1000 ? rawBitrate / 1000 : rawBitrate;
+  const ext = text(res.data?.extName).toLowerCase();
+  const actualQuality = ext === 'flac' ? 'super' : bitrate >= 320 ? 'high' : bitrate >= 128 ? 'standard' : 'low';
+  const urlQuality = text(url).match(/(?:^|[_/])qu(\d+)(?:[_.]|$)/);
+  const resolvedQuality = actualQuality !== 'low'
+    ? actualQuality
+    : urlQuality
+      ? (Number(urlQuality[1]) >= 320 ? 'high' : Number(urlQuality[1]) >= 128 ? 'standard' : 'low')
+      : actualQuality;
+  return {
+    url,
+    quality: resolvedQuality,
+    format: text(res.data?.extName) || 'mp3',
+  };
+}
+
+async function getLyric() {
+  return null;
+}
+
+async function importMusicItem(musicItem) {
+  return musicItem;
+}
+
+module.exports = {
+  platform: PLATFORM,
+  appSrc: SOURCE,
+  order: 3,
+  supportedSearchType: ['music'],
+  supportedQualities: {
+    low: { quality: 'low', description: '128k mp3' },
+    standard: { quality: 'standard', description: '128k mp3' },
+    high: { quality: 'high', description: '320k mp3' },
+    super: { quality: 'super', description: 'FLAC（有版权时）' },
+  },
+  search,
+  getMediaSource,
+  getLyric,
+  importMusicItem,
+};

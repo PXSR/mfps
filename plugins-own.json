@@ -20,6 +20,12 @@
       "description": "咪咕官方搜索/播放/歌词；标准档免登录。"
     },
     {
+      "name": "酷狗音乐（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/kugou.js",
+      "version": "1.0.0",
+      "description": "酷狗官方 gateway 搜索/取链，Android 签名；VIP 曲目返回空。"
+    },
+    {
       "name": "华为音乐（自建）",
       "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/huawei.js",
       "version": "1.0.0",

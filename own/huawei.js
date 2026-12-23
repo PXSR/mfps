@@ -1,5 +1,5 @@
 // 华为音乐（自建） v1.0.0 — 自建 MusicFree 插件，仅访问官方接口。
-// 生成时间：2026-12-23T16:27:31.296Z；源文件：musicfree-re/own/src/huawei.js
+// 生成时间：2026-12-23T16:33:53.356Z；源文件：musicfree-re/own/src/huawei.js
 // 华为音乐（自建）：华为官方搜索 + 酷我官方取链。
 // 华为自身不暴露可直连的音频 URL，因此播放仍走酷我 CDN；搜索与元数据走华为。
 const axios = require('axios');

@@ -1,5 +1,5 @@
 // 咪咕音乐（自建） v1.0.0 — 自建 MusicFree 插件，仅访问官方接口。
-// 生成时间：2026-12-23T16:27:31.295Z；源文件：musicfree-re/own/src/migu.js
+// 生成时间：2026-12-23T16:33:53.355Z；源文件：musicfree-re/own/src/migu.js
 // 咪咕音乐 —— 官方 pd/c.musicapp.migu.cn 接口；标准档无需登录。
 const axios = require('axios');
 

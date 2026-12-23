@@ -26,6 +26,12 @@
       "description": "酷狗官方 gateway 搜索/取链，Android 签名；VIP 曲目返回空。"
     },
     {
+      "name": "QQ音乐（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/qq.js",
+      "version": "1.0.0",
+      "description": "QQ 官方搜索 + CgiGetVkey；免费曲可播，VIP 返回空。"
+    },
+    {
       "name": "华为音乐（自建）",
       "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/huawei.js",
       "version": "1.0.0",

@@ -1,5 +1,5 @@
 // 酷狗音乐（自建） v1.0.0 — 自建 MusicFree 插件，仅访问官方接口。
-// 生成时间：2026-12-23T16:27:31.296Z；源文件：musicfree-re/own/src/kugou.js
+// 生成时间：2026-12-23T16:33:53.355Z；源文件：musicfree-re/own/src/kugou.js
 // 酷狗音乐（自建）：官方 gateway.kugou.com，Android 签名 + /v5/url 取链。
 const axios = require('axios');
 const CryptoJS = require('crypto-js');

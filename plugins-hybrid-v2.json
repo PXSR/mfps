@@ -1,0 +1,40 @@
+{
+  "desc": "混合测试源：padao 的 QQ/酷我/酷狗/咪咕/B站 + 现用网易/5sing（测试分支 hybrid，不动 main）",
+  "plugins": [
+    {
+      "name": "QQ音乐",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/QQ%E9%9F%B3%E4%B9%90.js",
+      "version": "1.9.59"
+    },
+    {
+      "name": "酷我音乐",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/%E9%85%B7%E6%88%91%E9%9F%B3%E4%B9%90.js",
+      "version": "1.9.49"
+    },
+    {
+      "name": "酷狗音乐",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/%E9%85%B7%E7%8B%97%E9%9F%B3%E4%B9%90.js",
+      "version": "1.9.63"
+    },
+    {
+      "name": "咪咕音乐",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/%E5%92%AA%E5%92%95%E9%9F%B3%E4%B9%90.js",
+      "version": "1.9.42"
+    },
+    {
+      "name": "B站",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/B%E7%AB%99.js",
+      "version": "1.1.16"
+    },
+    {
+      "name": "网易音乐",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/%E7%BD%91%E6%98%93%E9%9F%B3%E4%B9%90.js",
+      "version": "2025.09.14"
+    },
+    {
+      "name": "5sing",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/5sing.js",
+      "version": "0.0.3"
+    }
+  ]
+}

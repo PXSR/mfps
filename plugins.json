@@ -1,0 +1,40 @@
+{
+  "desc": "PXSR/mfps MusicFree 插件订阅源（7 个）",
+  "plugins": [
+    {
+      "name": "网易音乐",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/%E7%BD%91%E6%98%93%E9%9F%B3%E4%B9%90.js",
+      "version": "2025.09.14"
+    },
+    {
+      "name": "弥音QQ",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/%E5%BC%A5%E9%9F%B3QQ.js",
+      "version": "1"
+    },
+    {
+      "name": "bilibili",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/bilibili.js",
+      "version": "0.2.3"
+    },
+    {
+      "name": "5sing",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/5sing.js",
+      "version": "0.0.3"
+    },
+    {
+      "name": "酷我_猫",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/%E9%85%B7%E6%88%91_%E7%8C%AB.js",
+      "version": "0.1.7"
+    },
+    {
+      "name": "酷我JHMS",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/%E9%85%B7%E6%88%91JHMS.js",
+      "version": "0.1.0"
+    },
+    {
+      "name": "开心汽水",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/%E5%BC%80%E5%BF%83%E6%B1%BD%E6%B0%B4.js",
+      "version": "0.1.5"
+    }
+  ]
+}

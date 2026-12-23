@@ -1,0 +1,60 @@
+{
+  "desc": "混合源：padao 的 QQ/酷我/酷狗/咪咕/汽水 + 原网易/B站 + 华为/JOOX/喜马拉雅/CCTV（全部自托管，jsDelivr 分发）",
+  "plugins": [
+    {
+      "name": "QQ音乐",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/QQ%E9%9F%B3%E4%B9%90.js",
+      "version": "1.9.59"
+    },
+    {
+      "name": "酷我音乐",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/%E9%85%B7%E6%88%91%E9%9F%B3%E4%B9%90.js",
+      "version": "1.9.49"
+    },
+    {
+      "name": "酷狗音乐",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/%E9%85%B7%E7%8B%97%E9%9F%B3%E4%B9%90.js",
+      "version": "1.9.63"
+    },
+    {
+      "name": "咪咕音乐",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/%E5%92%AA%E5%92%95%E9%9F%B3%E4%B9%90.js",
+      "version": "1.9.42"
+    },
+    {
+      "name": "汽水音乐",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/%E6%B1%BD%E6%B0%B4%E9%9F%B3%E4%B9%90.js",
+      "version": "1.9.66"
+    },
+    {
+      "name": "网易音乐",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/%E7%BD%91%E6%98%93%E9%9F%B3%E4%B9%90.js",
+      "version": "2025.09.14"
+    },
+    {
+      "name": "bilibili",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/bilibili.js",
+      "version": "0.2.3"
+    },
+    {
+      "name": "华为音乐",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/%E5%8D%8E%E4%B8%BA%E9%9F%B3%E4%B9%90.js",
+      "version": "1.0.4"
+    },
+    {
+      "name": "JOOX音乐",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/JOOX%E9%9F%B3%E4%B9%90.js",
+      "version": "1.1.8"
+    },
+    {
+      "name": "喜马拉雅",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/%E5%96%9C%E9%A9%AC%E6%8B%89%E9%9B%85.js",
+      "version": "1.2.6"
+    },
+    {
+      "name": "CCTV听音",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@hybrid/CCTV%E5%90%AC%E9%9F%B3.js",
+      "version": "1.0.4"
+    }
+  ]
+}

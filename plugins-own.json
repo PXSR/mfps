@@ -1,0 +1,35 @@
+{
+  "desc": "自建 MusicFree 插件（官方接口，无第三方中转）",
+  "plugins": [
+    {
+      "name": "喜马拉雅（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/ximalaya.js",
+      "version": "1.0.0",
+      "description": "官方搜索/播放，xmcdn CDN，无第三方中转。"
+    },
+    {
+      "name": "CCTV听音（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/cctv.js",
+      "version": "1.0.0",
+      "description": "CCTV 官方搜索 + 音频 HLS，无第三方中转。"
+    },
+    {
+      "name": "咪咕音乐（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/migu.js",
+      "version": "1.0.0",
+      "description": "咪咕官方搜索/播放/歌词；标准档免登录。"
+    },
+    {
+      "name": "华为音乐（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/huawei.js",
+      "version": "1.0.0",
+      "description": "华为官方搜索，播放走酷我官方取链（华为无直连音频）。"
+    },
+    {
+      "name": "酷我音乐（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/kuwo.js",
+      "version": "1.0.0",
+      "description": "酷我官方搜索/取链；标准 128k、high 320k、super FLAC。"
+    }
+  ]
+}

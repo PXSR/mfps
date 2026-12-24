@@ -1,5 +1,5 @@
 // QQ音乐（自建） v1.0.0 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-23T16:41:52.200Z；源文件：musicfree-re/own/src/qq.js
+// 生成时间：2026-12-24T16:01:45.553Z；源文件：musicfree-re/own/src/qq.js
 // QQ音乐（自建）：官方搜索 + CgiGetVkey 取链；免费曲可播，VIP 返回 null。
 const axios = require('axios');
 const CryptoJS = require('crypto-js');
@@ -128,7 +128,7 @@ async function fetchPurl(songmid, plan) {
 
 async function getMediaSource(musicItem, quality = 'standard') {
   const raw = musicItem?.raw || {};
-  const songmid = text(raw.songmid || musicItem?.id);
+  const songmid = text(raw.songmid || musicItem?.songmid || musicItem?._src?.qq?.mid || musicItem?.id);
   if (!songmid) {
     return null;
   }
@@ -152,7 +152,7 @@ async function getMediaSource(musicItem, quality = 'standard') {
 }
 
 async function getLyric(musicItem) {
-  const songid = text(musicItem?.raw?.songid);
+  const songid = text(musicItem?.raw?.songid || musicItem?.id);
   if (!songid) {
     return null;
   }

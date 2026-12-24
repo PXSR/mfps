@@ -3,8 +3,8 @@
   "plugins": [
     {
       "name": "QQ音乐",
-      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/QQ%E9%9F%B3%E4%B9%90.js",
-      "version": "1.9.59"
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/qq-hybrid.js",
+      "version": "1.9.60"
     },
     {
       "name": "酷我音乐",

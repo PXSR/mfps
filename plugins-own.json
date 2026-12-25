@@ -44,6 +44,12 @@
       "description": "酷我官方搜索/取链；标准 128k、high 320k、super FLAC。"
     },
     {
+      "name": "bilibili（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/bilibili.js",
+      "version": "0.2.3",
+      "description": "B 站官方搜索/播放，无第三方中转。"
+    },
+    {
       "name": "汽水音乐（自建）",
       "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/qishui.js",
       "version": "1.0.0",

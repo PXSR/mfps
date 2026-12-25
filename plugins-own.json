@@ -22,8 +22,8 @@
     {
       "name": "酷狗音乐（自建）",
       "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/kugou.js",
-      "version": "1.1.0",
-      "description": "酷狗官方 gateway 搜索/取链，Android 签名；支持官方歌词；VIP 曲目返回空。"
+      "version": "1.2.0",
+      "description": "酷狗官方 gateway 搜索/取链 + 酷我官方回退；官方歌词；VIP 曲目自动换源。"
     },
     {
       "name": "QQ音乐（自建）",

@@ -1,5 +1,5 @@
-// 酷狗音乐（自建） v1.1.0 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-25T07:08:42.581Z；源文件：musicfree-re/own/src/kugou.js
+// 酷狗音乐（自建） v1.2.0 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-25T07:32:48.264Z；源文件：musicfree-re/own/src/kugou.js
 // 酷狗音乐（自建）：官方 gateway.kugou.com，Android 签名 + /v5/url 取链。
 const axios = require('axios');
 const CryptoJS = require('crypto-js');
@@ -8,6 +8,10 @@ const PLATFORM = 'kugou';
 const SOURCE = 'kugou-own';
 const BASE = 'https://gateway.kugou.com';
 const SALT = 'OIlwieks28dk2k092lksi2UIkp';
+const KW_SEARCH = 'https://www.kuwo.cn/search/searchMusicBykeyWord';
+const KW_PLAY = 'https://nmobi.kuwo.cn/mobi.s';
+const KW_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+const KW_HEADERS = { 'User-Agent': KW_UA, Referer: 'https://www.kuwo.cn/', Accept: 'application/json, text/plain, */*' };
 const APPID = 1005;
 const CLIENTVER = 20489;
 const GUID = '550e8400-e29b-41d4-a716-446655440000';
@@ -91,6 +95,9 @@ async function search(keyword, page = 1, type = 'music') {
         FileHash: text(x.FileHash),
         HQFileHash: text(x.HQFileHash),
         SQFileHash: text(x.SQFileHash),
+        FileSize: num(x.FileSize),
+        HQFileSize: num(x.HQFileSize),
+        SQFileSize: num(x.SQFileSize),
         AlbumID: Number(x.AlbumID) || 0,
         ExtName: text(x.ExtName),
       },
@@ -98,7 +105,7 @@ async function search(keyword, page = 1, type = 'music') {
   };
 }
 
-async function getMediaSource(musicItem, quality = 'standard') {
+async function getKuGouMediaSource(musicItem, quality = 'standard') {
   const raw = musicItem?.raw || {};
   const isHigh = quality === 'high';
   const isSuper = quality === 'super';
@@ -159,6 +166,110 @@ async function getMediaSource(musicItem, quality = 'standard') {
     quality: resolvedQuality,
     format: text(res.data?.extName) || 'mp3',
   };
+}
+
+function kwNorm(v) {
+  return text(v)
+    .toLowerCase()
+    .replace(/<[^>]*>/g, '')
+    .replace(/[\s\-_,，.。!！?？'"()（）\[\]【】·:：;；]/g, '');
+}
+
+async function kwSearch(title, artist) {
+  const res = await axios.get(KW_SEARCH, {
+    params: {
+      all: `${trim(title)} ${trim(artist)}`.trim(),
+      pn: 0,
+      rn: 20,
+      ft: 'music',
+      client: 'kt',
+      encoding: 'utf8',
+      rformat: 'json',
+      mobi: 1,
+      vipver: 1,
+      cluster: 0,
+      strategy: 2012,
+      issubtitle: 1,
+      show_copyright_off: 1,
+      correct: 1,
+      spPrivilege: 0,
+      newver: 2,
+      p2p: 1,
+      notrace: 0,
+      searchapi: 2,
+      vermerge: 1,
+    },
+    headers: KW_HEADERS,
+    timeout: 20000,
+  });
+  const docs = res.data?.abslist || [];
+  const t = kwNorm(title);
+  const a = kwNorm(artist);
+  return (
+    docs.find((x) => kwNorm(x.NAME) === t && kwNorm(x.ARTIST) === a) ||
+    docs.find((x) => kwNorm(x.NAME) === t && kwNorm(x.ARTIST).includes(a)) ||
+    docs.find((x) => kwNorm(x.NAME) === t) ||
+    null
+  );
+}
+
+async function kwFetch(rid, br) {
+  const res = await axios.get(KW_PLAY, {
+    params: {
+      f: 'web',
+      type: 'convert_url_with_sign',
+      br,
+      rid,
+      user: 0,
+      android_id: 0,
+      prod: 'kwplayerhd_ar_4.3.0.8',
+      corp: 'kuwo',
+      vipver: '4.3.0.8',
+      source: 'kwplayerhd_ar_4.3.0.8_tianbao_T1A_qirui.apk',
+      notrace: 0,
+      sig: 0,
+      priority: 'bitrate',
+      loginUid: 0,
+      network: 'WIFI',
+      loginSid: 0,
+    },
+    headers: KW_HEADERS,
+    timeout: 20000,
+  });
+  return text(res.data?.data?.url);
+}
+
+async function kuwoFallback(musicItem, quality) {
+  try {
+    const hit = await kwSearch(musicItem?.title, musicItem?.artist);
+    if (!hit) return null;
+    const rid = text(hit.DC_TARGETID || hit.MUSICRID).replace(/^MUSIC_/, '');
+    if (!rid) return null;
+    const wanted = quality === 'super' ? 'flac' : quality === 'high' ? '320kmp3' : '128kmp3';
+    let url = await kwFetch(rid, wanted);
+    let actual = quality === 'super' ? 'super' : quality === 'high' ? 'high' : 'standard';
+    if (!url && wanted !== '128kmp3') {
+      url = await kwFetch(rid, '128kmp3');
+      actual = 'standard';
+    }
+    if (!url) return null;
+    return {
+      url,
+      quality: actual,
+      format: actual === 'super' ? 'flac' : 'mp3',
+      headers: { 'User-Agent': KW_UA, Referer: 'https://www.kuwo.cn/' },
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+async function getMediaSource(musicItem, quality = 'standard') {
+  const direct = await getKuGouMediaSource(musicItem, quality);
+  if (direct) {
+    return direct;
+  }
+  return await kuwoFallback(musicItem, quality);
 }
 
 async function getLyric(musicItem) {

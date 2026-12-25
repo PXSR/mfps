@@ -1,5 +1,5 @@
-// 酷狗音乐（自建） v1.0.0 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-24T16:01:45.553Z；源文件：musicfree-re/own/src/kugou.js
+// 酷狗音乐（自建） v1.1.0 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-25T07:08:42.581Z；源文件：musicfree-re/own/src/kugou.js
 // 酷狗音乐（自建）：官方 gateway.kugou.com，Android 签名 + /v5/url 取链。
 const axios = require('axios');
 const CryptoJS = require('crypto-js');
@@ -161,8 +161,50 @@ async function getMediaSource(musicItem, quality = 'standard') {
   };
 }
 
-async function getLyric() {
-  return null;
+async function getLyric(musicItem) {
+  const raw = musicItem?.raw || {};
+  const hash = text(raw.FileHash);
+  if (!hash) {
+    return null;
+  }
+  try {
+    const s = await axios.get('https://lyrics.kugou.com/search', {
+      params: {
+        ver: 1,
+        man: 'yes',
+        client: 'pc',
+        keyword: `${trim(musicItem?.title)} - ${trim(musicItem?.artist)}`,
+        hash,
+        timelength: Math.round((Number(musicItem?.duration) || 0) * 1000),
+      },
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+      timeout: 15000,
+    });
+    const c = s.data?.candidates?.[0];
+    if (!c) {
+      return null;
+    }
+    const d = await axios.get('https://lyrics.kugou.com/download', {
+      params: {
+        ver: 1,
+        client: 'pc',
+        id: c.id,
+        accesskey: c.accesskey,
+        fmt: 'lrc',
+        charset: 'utf8',
+      },
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+      timeout: 15000,
+    });
+    const b64 = text(d.data?.content);
+    if (!b64) {
+      return null;
+    }
+    const rawLrc = CryptoJS.enc.Base64.parse(b64).toString(CryptoJS.enc.Utf8).replace(/^\uFEFF/, '');
+    return rawLrc ? { rawLrc } : null;
+  } catch (e) {
+    return null;
+  }
 }
 
 async function importMusicItem(musicItem) {

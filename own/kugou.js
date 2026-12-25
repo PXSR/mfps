@@ -1,5 +1,7 @@
-// 酷狗音乐（自建） v1.2.6 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-25T08:04:13.061Z；源文件：musicfree-re/own/src/kugou.js
+// 酷狗音乐（自建） v1.2.5 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-25T08:43:15.199Z；源文件：musicfree-re/own/src/kugou.js
+// 酷狗音乐（自建） v1.2.5 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-25T07:54:04.166Z；源文件：musicfree-re/own/src/kugou.js
 // 酷狗音乐（自建）：官方 gateway.kugou.com，Android 签名 + /v5/url 取链。
 const axios = require('axios');
 const CryptoJS = require('crypto-js');
@@ -185,7 +187,6 @@ async function getKuGouMediaSource(musicItem, quality = 'standard') {
     url,
     quality: resolvedQuality,
     format: text(res.data?.extName) || 'mp3',
-    headers: { 'User-Agent': KW_UA, Referer: 'https://www.kugou.com/' },
   };
 }
 
@@ -286,15 +287,6 @@ async function kuwoFallback(musicItem, quality) {
 }
 
 async function getMediaSource(musicItem, quality = 'standard') {
-  const raw = musicItem?.raw || musicItem?._src?.kugou || {};
-  const hasSource = Boolean(text(raw.FileHash));
-  // 备份导入的条目常丢 _src；这类条目先用酷我官方回退，避免酷狗直连在移动端失效。
-  if (!hasSource) {
-    const fallback = await kuwoFallback(musicItem, quality);
-    if (fallback) {
-      return fallback;
-    }
-  }
   const direct = await getKuGouMediaSource(musicItem, quality);
   if (direct) {
     return direct;

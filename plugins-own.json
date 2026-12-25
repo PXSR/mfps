@@ -22,8 +22,8 @@
     {
       "name": "酷狗音乐（自建）",
       "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/kugou.js",
-      "version": "1.2.6",
-      "description": "酷狗官方搜索/取链 + 酷我官方回退；官方歌词；备份导入条目优先酷我。"
+      "version": "1.2.5",
+      "description": "酷狗官方 gateway 搜索/取链 + 酷我官方回退；官方歌词；VIP 自动换源。"
     },
     {
       "name": "QQ音乐（自建）",
@@ -54,6 +54,12 @@
       "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/qishui.js",
       "version": "1.0.0",
       "description": "汽水官方匿名搜索；播放/歌词经 molan 明文解析（单一中转）。"
+    },
+    {
+      "name": "网易音乐（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/netease.js",
+      "version": "2025.12.25",
+      "description": "网易官方 EAPI；免费曲直连，VIP 需用户填 MUSIC_U（不再强制试听）。"
     }
   ]
 }

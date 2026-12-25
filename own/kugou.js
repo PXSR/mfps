@@ -1,5 +1,5 @@
-// 酷狗音乐（自建） v1.2.4 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-25T07:44:44.166Z；源文件：musicfree-re/own/src/kugou.js
+// 酷狗音乐（自建） v1.2.5 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-25T07:45:51.016Z；源文件：musicfree-re/own/src/kugou.js
 // 酷狗音乐（自建）：官方 gateway.kugou.com，Android 签名 + /v5/url 取链。
 const axios = require('axios');
 const CryptoJS = require('crypto-js');
@@ -110,7 +110,23 @@ async function search(keyword, page = 1, type = 'music') {
 }
 
 async function getKuGouMediaSource(musicItem, quality = 'standard') {
-  const raw = musicItem?.raw || musicItem?._src?.kugou || {};
+  let raw = musicItem?.raw || musicItem?._src?.kugou || {};
+  if (!text(raw.FileHash)) {
+    // 移动端导入的备份可能不带 _src/raw；先按歌名+歌手找回酷狗 FileHash。
+    try {
+      const found = await search(`${trim(musicItem?.title)} ${trim(musicItem?.artist)}`.trim(), 1, 'music');
+      const t = trim(musicItem?.title).toLowerCase();
+      const a = trim(musicItem?.artist).toLowerCase();
+      const hit =
+        found.data?.find((x) => trim(x.title).toLowerCase() === t && trim(x.artist).toLowerCase() === a) ||
+        found.data?.find((x) => trim(x.title).toLowerCase() === t);
+      if (hit?.raw?.FileHash) {
+        raw = hit.raw;
+      }
+    } catch (e) {
+      // 继续用空 raw，后续走酷我回退
+    }
+  }
   const isHigh = quality === 'high';
   const isSuper = quality === 'super';
   const hasHigh = Boolean(raw.HQFileHash);

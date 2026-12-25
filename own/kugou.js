@@ -1,5 +1,5 @@
-// 酷狗音乐（自建） v1.2.2 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-25T07:35:38.596Z；源文件：musicfree-re/own/src/kugou.js
+// 酷狗音乐（自建） v1.2.4 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-25T07:44:44.166Z；源文件：musicfree-re/own/src/kugou.js
 // 酷狗音乐（自建）：官方 gateway.kugou.com，Android 签名 + /v5/url 取链。
 const axios = require('axios');
 const CryptoJS = require('crypto-js');
@@ -278,9 +278,26 @@ async function getMediaSource(musicItem, quality = 'standard') {
 
 async function getLyric(musicItem) {
   const raw = musicItem?.raw || musicItem?._src?.kugou || {};
-  const hash = text(raw.FileHash);
-  if (!hash) {
+  let hash = text(raw.FileHash);
+  const title = trim(musicItem?.title);
+  const artist = trim(musicItem?.artist);
+  const keyword = `${title} - ${artist}`.trim();
+  if (!keyword) {
     return null;
+  }
+  if (!hash) {
+    // 移动端导入的备份可能不带 _src/raw；先用歌名+歌手找回 FileHash。
+    try {
+      const found = await search(`${title} ${artist}`.trim(), 1, 'music');
+      const t = title.toLowerCase();
+      const a = artist.toLowerCase();
+      const hit =
+        found.data?.find((x) => trim(x.title).toLowerCase() === t && trim(x.artist).toLowerCase() === a) ||
+        found.data?.find((x) => trim(x.title).toLowerCase() === t);
+      hash = text(hit?.raw?.FileHash);
+    } catch (e) {
+      // 继续尝试无 hash 搜索
+    }
   }
   try {
     const s = await axios.get('https://lyrics.kugou.com/search', {
@@ -288,9 +305,13 @@ async function getLyric(musicItem) {
         ver: 1,
         man: 'yes',
         client: 'pc',
-        keyword: `${trim(musicItem?.title)} - ${trim(musicItem?.artist)}`,
-        hash,
-        timelength: Math.round((Number(musicItem?.duration) || 0) * 1000),
+        keyword,
+        ...(hash
+          ? {
+              hash,
+              timelength: Math.round((Number(musicItem?.duration) || 0) * 1000),
+            }
+          : {}),
       },
       headers: { 'User-Agent': 'Mozilla/5.0' },
       timeout: 15000,

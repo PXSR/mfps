@@ -1,5 +1,5 @@
-// 聚合（自建） v1.0.0 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T07:50:17.476Z；源文件：musicfree-re/own/src/aggregate.js
+// 聚合（自建） v1.1.0 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T08:09:06.316Z；源文件：musicfree-re/own/src/aggregate.js
 // 聚合插件（自建）：把搜索/取链/歌词转给局域网 sidecar。
 // sidecar 复用 github.com/guohuiyuan/music-lib 的 5 个默认源。
 const axios = require('axios');
@@ -33,17 +33,81 @@ function apiError(e, fallback) {
   return new Error(`聚合服务不可用：${msg}`);
 }
 
+function songItem(r) {
+  return {
+    platform: PLATFORM,
+    id: `${r.source}:${r.id}`,
+    title: r.title,
+    artist: r.artist,
+    album: r.album,
+    duration: r.duration || 0,
+    artwork: r.cover || '',
+    raw: {
+      source: r.source,
+      sourceId: r.id,
+      score: r.score || 0,
+      bitrate: r.bitrate || 0,
+      vip: !!r.vip,
+    },
+  };
+}
+
+function albumItem(r) {
+  return {
+    platform: PLATFORM,
+    id: `${r.source}:${r.id}`,
+    title: r.title,
+    artist: r.artist,
+    artwork: r.cover || '',
+    description: r.description || '',
+    raw: {
+      source: r.source,
+      sourceId: r.id,
+      trackCount: r.trackCount || 0,
+      score: r.score || 0,
+    },
+  };
+}
+
+function sheetItem(r) {
+  return {
+    platform: PLATFORM,
+    id: `${r.source}:${r.id}`,
+    title: r.title,
+    artist: r.artist,
+    artwork: r.cover || '',
+    description: r.description || '',
+    playCount: r.playCount || 0,
+    raw: {
+      source: r.source,
+      sourceId: r.id,
+      trackCount: r.trackCount || 0,
+      playCount: r.playCount || 0,
+      score: r.score || 0,
+    },
+  };
+}
+
+function artistItem(r) {
+  return {
+    platform: PLATFORM,
+    id: r.name,
+    name: r.name,
+    title: r.name,
+    avatar: r.cover || '',
+    worksNum: r.worksNum || 0,
+    raw: { name: r.name, sources: r.sources || [] },
+  };
+}
+
 async function search(keyword, page = 1, type = 'music') {
-  if (type !== 'music') {
-    return { isEnd: true, data: [] };
-  }
   if (page > 1) {
     return { isEnd: true, data: [] };
   }
   let res;
   try {
     res = await axios.get(`${sidecarBase()}/api/search`, {
-      params: { q: keyword, per_source: 5, limit: 50 },
+      params: { q: keyword, type, per_source: 5, limit: 50 },
       headers: authHeaders(),
       timeout: 25000,
     });
@@ -51,25 +115,12 @@ async function search(keyword, page = 1, type = 'music') {
     throw apiError(e, '搜索失败');
   }
   const results = (res.data && res.data.results) || [];
-  return {
-    isEnd: true,
-    data: results.map((r) => ({
-      platform: PLATFORM,
-      id: `${r.source}:${r.id}`,
-      title: r.title,
-      artist: r.artist,
-      album: r.album,
-      duration: r.duration || 0,
-      artwork: r.cover || '',
-      raw: {
-        source: r.source,
-        sourceId: r.id,
-        score: r.score || 0,
-        bitrate: r.bitrate || 0,
-        vip: !!r.vip,
-      },
-    })),
-  };
+  let data;
+  if (type === 'album') data = results.map(albumItem);
+  else if (type === 'sheet') data = results.map(sheetItem);
+  else if (type === 'artist') data = results.map(artistItem);
+  else data = results.map(songItem);
+  return { isEnd: results.length < 50, data };
 }
 
 function toMusicFreeQuality(q, fallback) {
@@ -147,6 +198,69 @@ async function getLyric(item) {
   return lrc ? { rawLrc: lrc } : null;
 }
 
+async function getAlbumInfo(album) {
+  const raw = album.raw || {};
+  if (!raw.source || !raw.sourceId) return null;
+  let res;
+  try {
+    res = await axios.get(`${sidecarBase()}/api/album`, {
+      params: { source: raw.source, id: raw.sourceId },
+      headers: authHeaders(),
+      timeout: 25000,
+    });
+  } catch (e) {
+    throw apiError(e, '专辑详情失败');
+  }
+  const list = (res.data && res.data.musicList) || [];
+  return {
+    albumItem: {
+      id: album.id,
+      title: album.title,
+      artist: album.artist,
+      artwork: album.artwork,
+      description: album.description || '',
+    },
+    musicList: list.map(songItem),
+  };
+}
+
+async function getMusicSheetInfo(sheet, page = 1) {
+  const raw = sheet.raw || {};
+  if (!raw.source || !raw.sourceId) return null;
+  let res;
+  try {
+    res = await axios.get(`${sidecarBase()}/api/sheet`, {
+      params: { source: raw.source, id: raw.sourceId, page },
+      headers: authHeaders(),
+      timeout: 25000,
+    });
+  } catch (e) {
+    throw apiError(e, '歌单详情失败');
+  }
+  const list = (res.data && res.data.musicList) || [];
+  return { isEnd: true, musicList: list.map(songItem) };
+}
+
+async function getArtistWorks(artist, page = 1, type = 'music') {
+  if (type !== 'music') {
+    return { isEnd: true, data: [] };
+  }
+  const name = (artist.raw && artist.raw.name) || artist.name || artist.title;
+  if (!name) return { isEnd: true, data: [] };
+  let res;
+  try {
+    res = await axios.get(`${sidecarBase()}/api/artist`, {
+      params: { name, page, limit: 30 },
+      headers: authHeaders(),
+      timeout: 25000,
+    });
+  } catch (e) {
+    throw apiError(e, '歌手作品失败');
+  }
+  const list = (res.data && res.data.data) || [];
+  return { isEnd: res.data ? res.data.isEnd !== false : true, data: list.map(songItem) };
+}
+
 function importMusicItem(item) {
   return item;
 }
@@ -156,7 +270,7 @@ module.exports = {
   appSrc: SOURCE,
   order: 100,
   cacheControl: 'no-store',
-  supportedSearchType: ['music'],
+  supportedSearchType: ['music', 'album', 'sheet', 'artist'],
   supportedQualities: {
     low: { quality: 'low', description: '标准音质' },
     standard: { quality: 'standard', description: '标准/高品' },
@@ -179,6 +293,9 @@ module.exports = {
     search: ['搜索会并发 5 个源，首次可能需要 2-4 秒。'],
   },
   search,
+  getAlbumInfo,
+  getMusicSheetInfo,
+  getArtistWorks,
   getMediaSource,
   getLyric,
   importMusicItem,

@@ -1,5 +1,5 @@
 // 咪咕 v1.0.2 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T10:35:42.188Z；源文件：musicfree-re/own/src/migu.js
+// 生成时间：2026-12-26T10:38:43.849Z；源文件：musicfree-re/own/src/migu.js
 // 咪咕音乐 —— 官方 pd/c.musicapp.migu.cn 接口；标准档无需登录。
 const axios = require('axios');
 
@@ -112,8 +112,21 @@ async function fetchPlay(raw, toneFlag) {
   return { url: text(data?.url), lrcUrl: text(data?.songItem?.lrcUrl), code: text(res.data?.code) };
 }
 
-async function getMediaSource(item, quality = 'standard') {
+async function resolveRaw(item) {
   const raw = item?.raw || {};
+  if (raw.contentId && raw.copyrightId) return raw;
+  // 旧备份只存了 contentId/歌名，没有 raw；按 id 重新搜索一次补全版权信息。
+  const query = [item?.title, item?.artist].filter(Boolean).join(' ');
+  if (!query) return raw;
+  const res = await search(query, 1);
+  const hit = (res.data || []).find(
+    (x) => String(x.id) === String(item?.id) || String(x.raw?.songId) === String(item?.id),
+  );
+  return hit?.raw || raw;
+}
+
+async function getMediaSource(item, quality = 'standard') {
+  const raw = await resolveRaw(item);
   if (!raw.contentId || !raw.copyrightId) throw new Error('咪咕曲目缺少 contentId/copyrightId');
   const want = toneFor(quality);
   let play = await fetchPlay(raw, want);

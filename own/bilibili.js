@@ -1,5 +1,5 @@
 // 哔哩 v1.0.2 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T10:35:42.190Z；源文件：musicfree-re/own/src/bilibili.js
+// 生成时间：2026-12-26T10:38:43.852Z；源文件：musicfree-re/own/src/bilibili.js
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const axios_1 = require("axios");

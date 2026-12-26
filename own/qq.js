@@ -1,5 +1,5 @@
 // QQ v1.0.2 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T10:35:42.189Z；源文件：musicfree-re/own/src/qq.js
+// 生成时间：2026-12-26T10:38:43.850Z；源文件：musicfree-re/own/src/qq.js
 // QQ音乐（自建）：官方搜索 + CgiGetVkey 取链；免费曲可播，VIP 返回 null。
 const axios = require('axios');
 const CryptoJS = require('crypto-js');

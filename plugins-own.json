@@ -57,8 +57,8 @@
     },
     {
       "name": "聚合（自建）",
-      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/aggregate.js?v=1.2.0",
-      "version": "1.2.0",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/aggregate.js?v=1.2.1",
+      "version": "1.2.1",
       "description": "并发搜索网易/QQ/酷狗/酷我/咪咕；支持歌曲/专辑/歌手/歌单/榜单/推荐歌单，按匹配度和码率选源；需局域网 sidecar。"
     },
     {

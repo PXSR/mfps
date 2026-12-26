@@ -1,5 +1,5 @@
-// 聚合（自建） v1.2.0 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T08:43:03.988Z；源文件：musicfree-re/own/src/aggregate.js
+// 聚合（自建） v1.2.1 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T08:55:40.981Z；源文件：musicfree-re/own/src/aggregate.js
 // 聚合插件（自建）：把搜索/取链/歌词转给局域网 sidecar。
 // sidecar 复用 github.com/guohuiyuan/music-lib 的 5 个默认源。
 const axios = require('axios');

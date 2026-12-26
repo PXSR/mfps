@@ -1,5 +1,5 @@
-// 网易音乐（自建） v2025.12.25 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T07:50:17.476Z；源文件：musicfree-re/own/src/netease.js
+// 网易音乐（自建） v2026.12.26 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T09:18:02.337Z；源文件：musicfree-re/own/src/netease.js
 "use strict";
 Object.defineProperty(exports, "__esModule", {
     value: true
@@ -833,3 +833,4 @@ module.exports = {
     getLyric,
     getMusicComments,
 };
+if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "2026.12.26"; }

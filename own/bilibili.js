@@ -1,5 +1,5 @@
-// bilibili（自建） v0.2.3 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T07:50:17.475Z；源文件：musicfree-re/own/src/bilibili.js
+// bilibili（自建） v0.2.4 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T09:18:02.335Z；源文件：musicfree-re/own/src/bilibili.js
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const axios_1 = require("axios");
@@ -591,3 +591,5 @@ module.exports = {
     importMusicSheet,
     getMusicComments
 };
+
+if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "0.2.4"; }

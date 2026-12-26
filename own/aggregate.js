@@ -1,6 +1,6 @@
-// 聚合（自建） v1.3.1 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T09:18:02.336Z；源文件：musicfree-re/own/src/aggregate.js
-// 聚合插件（自建）：把搜索/取链/歌词转给局域网 sidecar。
+// 聚合 v1.3.1 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T10:23:29.296Z；源文件：musicfree-re/own/src/aggregate.js
+// 聚合插件：把搜索/取链/歌词转给 sidecar。
 // sidecar 复用 github.com/guohuiyuan/music-lib 的 5 个默认源。
 const axios = require('axios');
 
@@ -469,7 +469,7 @@ module.exports = {
     {
       key: 'sidecarUrl',
       name: 'Sidecar 地址',
-      hint: `默认 ${DEFAULT_SIDECAR}；手机和电脑需在同一局域网`,
+      hint: `默认 ${DEFAULT_SIDECAR}；填 sidecar 的实际访问地址`,
     },
     {
       key: 'token',
@@ -493,4 +493,4 @@ module.exports = {
   importMusicItem,
 };
 
-if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.3.1"; }
+if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.3.1"; module.exports.author = '平西散人'; }

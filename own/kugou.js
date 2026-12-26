@@ -1,5 +1,5 @@
-// 酷狗音乐（自建） v1.2.6 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T09:18:02.334Z；源文件：musicfree-re/own/src/kugou.js
+// 酷狗音乐（自建） v1.2.7 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T09:38:15.673Z；源文件：musicfree-re/own/src/kugou.js
 // 酷狗音乐（自建） v1.2.5 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
 // 生成时间：2026-12-25T07:54:04.166Z；源文件：musicfree-re/own/src/kugou.js
 // 酷狗音乐（自建）：官方 gateway.kugou.com，Android 签名 + /v5/url 取链。
@@ -10,6 +10,11 @@ const PLATFORM = 'kugou';
 const SOURCE = 'kugou-own';
 const BASE = 'https://gateway.kugou.com';
 const SALT = 'OIlwieks28dk2k092lksi2UIkp';
+const RANK_LIST_URL = 'http://mobilecdn.kugou.com/api/v3/rank/list';
+const RANK_SONG_URL = 'http://mobilecdn.kugou.com/api/v3/rank/song';
+const TAG_LIST_URL = 'http://mobilecdnbj.kugou.com/api/v3/tag/list';
+const SPECIAL_LIST_URL = 'http://mobilecdnbj.kugou.com/api/v3/tag/specialList';
+const SPECIAL_SONG_URL = 'http://mobilecdn.kugou.com/api/v3/special/song';
 const KW_SEARCH = 'https://www.kuwo.cn/search/searchMusicBykeyWord';
 const KW_PLAY = 'https://nmobi.kuwo.cn/mobi.s';
 const KW_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
@@ -38,6 +43,46 @@ function trim(v) {
 
 function num(v) {
   return Number(v) || 0;
+}
+
+function coverUrl(url, size = 400) {
+  return text(url).replace('{size}', String(size)).replace(/^http:\/\//, 'https://');
+}
+
+function kgSongItem(x) {
+  const file = text(x.filename || x.FileName);
+  const parts = file.split(' - ');
+  const fallbackArtist = parts.length > 1 ? parts[0] : '';
+  const fallbackTitle = parts.length > 1 ? parts.slice(1).join(' - ') : file;
+  return {
+    platform: PLATFORM,
+    id: text(x.hash || x.FileHash || x.Hash),
+    title: trim(x.songname || x.SongName || fallbackTitle),
+    artist: trim(x.singername || x.SingerName || (x.authors || []).map((a) => a.author_name).join('/') || fallbackArtist),
+    album: trim(x.album_name || x.AlbumName),
+    artwork: coverUrl(x.album_sizable_cover || x.union_cover || x.trans_param?.union_cover || ''),
+    duration: num(x.duration || x.Duration),
+    raw: {
+      FileHash: text(x.hash || x.FileHash || x.Hash),
+      HQFileHash: text(x['320hash'] || x.HQFileHash || x.trans_param?.ogg_320_hash),
+      SQFileHash: text(x.sqhash || x.SQFileHash),
+      AlbumID: num(x.album_id || x.AlbumID),
+      ExtName: text(x.extname || x.ExtName),
+    },
+  };
+}
+
+function kgSheetItem(x) {
+  return {
+    type: '2',
+    id: text(x.specialid || x.special_id || x.id),
+    title: trim(x.specialname || x.name || x.title),
+    artist: trim(x.username || x.singername),
+    artwork: coverUrl(x.imgurl || x.img || ''),
+    description: trim(x.intro || x.description),
+    playCount: num(x.playcount || x.play_count),
+    worksNum: num(x.songcount || x.song_count || x.total),
+  };
 }
 
 function sign(params) {
@@ -361,6 +406,162 @@ async function getLyric(musicItem) {
   }
 }
 
+async function getTopLists() {
+  const res = await axios.get(RANK_LIST_URL, {
+    params: {
+      version: 9108,
+      plat: 0,
+      showtype: 2,
+      parentid: 0,
+      apiver: 2,
+      area_code: 1,
+      withsong: 1,
+      with_res_tag: 0,
+      page: 1,
+      pagesize: 100,
+    },
+    headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://www.kugou.com/' },
+    timeout: 20000,
+  });
+  const info = res.data?.data?.info || [];
+  const groups = new Map();
+  for (const x of info) {
+    if (!num(x.rankid) || !trim(x.rankname)) continue;
+    const key = num(x.classify) || 0;
+    const title = key === 1 ? '热门榜' : key === 2 ? '地区榜' : key === 3 ? '特色榜' : key === 4 ? '全球榜' : key === 5 ? '曲风榜' : '其他榜';
+    if (!groups.has(title)) groups.set(title, []);
+    groups.get(title).push({
+      type: '3',
+      id: text(x.rankid),
+      title: trim(x.rankname),
+      description: trim(x.intro || x.update_frequency),
+      coverImg: coverUrl(x.album_img_9 || x.img_9 || x.imgurl || ''),
+      artwork: coverUrl(x.album_img_9 || x.img_9 || x.imgurl || ''),
+      worksNum: num(x.extra?.resp?.all_total),
+      raw: { rankid: text(x.rankid) },
+    });
+  }
+  return [...groups.entries()].map(([title, data]) => ({ title, data }));
+}
+
+async function getTopListDetail(topListItem, page = 1) {
+  const rankid = text(topListItem?.raw?.rankid || topListItem?.id);
+  if (!rankid) throw new Error('榜单缺少 rankid');
+  const pageSize = 100;
+  const res = await axios.get(RANK_SONG_URL, {
+    params: {
+      version: 9108,
+      plat: 0,
+      ranktype: 0,
+      area_code: 1,
+      rankid,
+      page: Math.max(1, page),
+      pagesize: pageSize,
+      with_res_tag: 0,
+    },
+    headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://www.kugou.com/' },
+    timeout: 20000,
+  });
+  const list = (res.data?.data?.info || []).map(kgSongItem).filter((x) => x.id);
+  return {
+    isEnd: list.length < pageSize,
+    topListItem: {
+      type: '3',
+      id: rankid,
+      title: topListItem?.title || '榜单',
+      description: topListItem?.description || '',
+      coverImg: topListItem?.coverImg || topListItem?.artwork || '',
+      artwork: topListItem?.artwork || topListItem?.coverImg || '',
+      worksNum: topListItem?.worksNum || list.length,
+    },
+    musicList: list,
+  };
+}
+
+async function getRecommendSheetTags() {
+  const res = await axios.get(TAG_LIST_URL, {
+    params: { pid: 0, apiver: 2, plat: 0 },
+    headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://www.kugou.com/' },
+    timeout: 20000,
+  });
+  const info = res.data?.data?.info || [];
+  const data = [];
+  const pinned = [];
+  for (const group of info) {
+    const groupName = trim(group.name);
+    if (!groupName) continue;
+    const items = [];
+    if (num(group.id) > 0) {
+      items.push({ id: `${group.id}:0`, title: groupName });
+    }
+    for (const child of group.children || []) {
+      if (!num(child.id) || !trim(child.name)) continue;
+      items.push({ id: `${child.id}:${num(child.special_tag_id)}`, title: trim(child.name) });
+    }
+    if (!items.length) continue;
+    data.push({ title: groupName, data: items });
+    if (pinned.length < 5) pinned.push(items[0]);
+  }
+  return { pinned, data };
+}
+
+async function getRecommendSheetsByTag(tag, page = 1) {
+  const rawId = text(tag?.id);
+  const [id, tagid = '0'] = rawId.split(':');
+  if (!id) throw new Error('推荐标签缺少 id');
+  const pageSize = 30;
+  const res = await axios.get(SPECIAL_LIST_URL, {
+    params: {
+      plat: 0,
+      page: Math.max(1, page),
+      tagid,
+      pagesize: pageSize,
+      ugc: 1,
+      id,
+      sort: 2,
+    },
+    headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://www.kugou.com/' },
+    timeout: 20000,
+  });
+  const list = (res.data?.data?.info || []).map(kgSheetItem).filter((x) => x.id && x.title);
+  const total = num(res.data?.data?.total);
+  return {
+    isEnd: total ? page * pageSize >= total : list.length < pageSize,
+    data: list,
+  };
+}
+
+async function getMusicSheetInfo(sheet, page = 1) {
+  const id = text(sheet?.id);
+  if (!id) throw new Error('歌单缺少 id');
+  const res = await axios.get(SPECIAL_SONG_URL, {
+    params: {
+      specialid: id,
+      page: Math.max(1, page),
+      pagesize: 300,
+      version: 9108,
+      area_code: 1,
+    },
+    headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://www.kugou.com/' },
+    timeout: 20000,
+  });
+  const list = (res.data?.data?.info || []).map(kgSongItem).filter((x) => x.id);
+  return {
+    isEnd: true,
+    sheetItem: {
+      type: '2',
+      id,
+      title: sheet?.title || '歌单',
+      artist: sheet?.artist || '',
+      artwork: sheet?.artwork || sheet?.coverImg || '',
+      description: sheet?.description || '',
+      playCount: num(sheet?.playCount),
+      worksNum: sheet?.worksNum || list.length,
+    },
+    musicList: list,
+  };
+}
+
 async function importMusicItem(musicItem) {
   return musicItem;
 }
@@ -379,7 +580,12 @@ module.exports = {
   search,
   getMediaSource,
   getLyric,
+  getTopLists,
+  getTopListDetail,
+  getRecommendSheetTags,
+  getRecommendSheetsByTag,
+  getMusicSheetInfo,
   importMusicItem,
 };
 
-if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.2.6"; }
+if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.2.7"; }

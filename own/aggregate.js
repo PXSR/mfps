@@ -1,5 +1,5 @@
-// 聚合（自建） v1.1.0 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T08:09:06.316Z；源文件：musicfree-re/own/src/aggregate.js
+// 聚合（自建） v1.2.0 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T08:43:03.988Z；源文件：musicfree-re/own/src/aggregate.js
 // 聚合插件（自建）：把搜索/取链/歌词转给局域网 sidecar。
 // sidecar 复用 github.com/guohuiyuan/music-lib 的 5 个默认源。
 const axios = require('axios');
@@ -81,8 +81,8 @@ function sheetItem(r) {
     raw: {
       source: r.source,
       sourceId: r.id,
-      trackCount: r.trackCount || 0,
-      playCount: r.playCount || 0,
+      trackCount: r.trackCount ?? r.track_count ?? 0,
+      playCount: r.playCount ?? r.play_count ?? 0,
       score: r.score || 0,
     },
   };
@@ -261,6 +261,126 @@ async function getArtistWorks(artist, page = 1, type = 'music') {
   return { isEnd: res.data ? res.data.isEnd !== false : true, data: list.map(songItem) };
 }
 
+function topListItem(t) {
+  return {
+    platform: PLATFORM,
+    id: `${t.source}:${t.id}`,
+    title: t.title || t.name || t.id,
+    artwork: t.cover || '',
+    description: t.description || '',
+    worksNum: t.track_count || 0,
+    playCount: t.play_count || 0,
+    raw: {
+      source: t.source,
+      sourceId: t.id,
+      updateFrequency: t.update_frequency || '',
+    },
+  };
+}
+
+function splitId(id) {
+  const s = String(id || '');
+  const i = s.indexOf(':');
+  if (i < 0) return null;
+  return { source: s.slice(0, i), sourceId: s.slice(i + 1) };
+}
+
+async function getTopLists() {
+  let res;
+  try {
+    res = await axios.get(`${sidecarBase()}/api/toplists`, {
+      headers: authHeaders(),
+      timeout: 30000,
+    });
+  } catch (e) {
+    throw apiError(e, '榜单列表失败');
+  }
+  const groups = (res.data && res.data.groups) || [];
+  return groups.map((g) => ({
+    title: g.title || sourceTitle(g.source),
+    data: (g.items || []).map(topListItem),
+  }));
+}
+
+function sourceTitle(source) {
+  return (
+    {
+      netease: '网易云音乐',
+      qq: 'QQ音乐',
+      kugou: '酷狗音乐',
+      kuwo: '酷我音乐',
+      migu: '咪咕音乐',
+    }[source] || source
+  );
+}
+
+async function getTopListDetail(item, page = 1) {
+  if (page > 1) return { isEnd: true, musicList: [] };
+  const raw = item.raw || splitId(item.id) || {};
+  if (!raw.source || !raw.sourceId) {
+    throw new Error('榜单条目缺少 source/sourceId');
+  }
+  let res;
+  try {
+    res = await axios.get(`${sidecarBase()}/api/toplist`, {
+      params: { source: raw.source, id: raw.sourceId, title: item.title || '' },
+      headers: authHeaders(),
+      timeout: 30000,
+    });
+  } catch (e) {
+    throw apiError(e, '榜单详情失败');
+  }
+  const list = (res.data && res.data.musicList) || [];
+  return {
+    isEnd: true,
+    topListItem: {
+      id: item.id,
+      title: item.title,
+      artwork: item.artwork,
+      description: item.description || '',
+      worksNum: item.worksNum || list.length,
+    },
+    musicList: list.map(songItem),
+  };
+}
+
+async function getRecommendSheetTags() {
+  return {
+    pinned: [{ id: 'all', title: '热门推荐' }],
+    data: [
+      {
+        title: '平台',
+        data: [
+          { id: 'netease', title: '网易云' },
+          { id: 'qq', title: 'QQ音乐' },
+          { id: 'kugou', title: '酷狗' },
+          { id: 'kuwo', title: '酷我' },
+        ],
+      },
+    ],
+  };
+}
+
+async function getRecommendSheetsByTag(tag, page = 1) {
+  const tagId = String((tag && (tag.id || tag.title)) || 'all');
+  const source = ['netease', 'qq', 'kugou', 'kuwo'].includes(tagId) ? tagId : '';
+  let res;
+  try {
+    res = await axios.get(`${sidecarBase()}/api/recommend`, {
+      params: source ? { source } : {},
+      headers: authHeaders(),
+      timeout: 30000,
+    });
+  } catch (e) {
+    throw apiError(e, '推荐歌单失败');
+  }
+  const all = ((res.data && res.data.results) || []).map(sheetItem);
+  const pageSize = 30;
+  const start = (Math.max(1, page) - 1) * pageSize;
+  const data = all.slice(start, start + pageSize);
+  return { isEnd: start + pageSize >= all.length, data };
+}
+
 function importMusicItem(item) {
   return item;
 }
@@ -296,6 +416,10 @@ module.exports = {
   getAlbumInfo,
   getMusicSheetInfo,
   getArtistWorks,
+  getTopLists,
+  getTopListDetail,
+  getRecommendSheetTags,
+  getRecommendSheetsByTag,
   getMediaSource,
   getLyric,
   importMusicItem,

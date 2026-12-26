@@ -1,12 +1,12 @@
-// 酷狗 v1.0.1 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T10:23:29.293Z；源文件：musicfree-re/own/src/kugou.js
+// 酷狗 v1.0.2 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T10:35:42.189Z；源文件：musicfree-re/own/src/kugou.js
 // 酷狗音乐（自建） v1.2.5 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
 // 生成时间：2026-12-25T07:54:04.166Z；源文件：musicfree-re/own/src/kugou.js
 // 酷狗音乐（自建）：官方 gateway.kugou.com，Android 签名 + /v5/url 取链。
 const axios = require('axios');
 const CryptoJS = require('crypto-js');
 
-const PLATFORM = 'kugou';
+const PLATFORM = '酷狗';
 const SOURCE = 'kugou-own';
 const BASE = 'https://gateway.kugou.com';
 const SALT = 'OIlwieks28dk2k092lksi2UIkp';
@@ -588,4 +588,4 @@ module.exports = {
   importMusicItem,
 };
 
-if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.0.1"; module.exports.author = '平西散人'; }
+if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.0.2"; module.exports.author = '平西散人'; }

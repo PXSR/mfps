@@ -1,9 +1,9 @@
-// 华为 v1.0.1 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T10:23:29.294Z；源文件：musicfree-re/own/src/huawei.js
+// 华为 v1.0.2 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T10:35:42.189Z；源文件：musicfree-re/own/src/huawei.js
 // 华为音乐（自建）：华为官方搜索 + 酷我官方取链。
 // 华为自身不暴露可直连的音频 URL，因此播放仍走酷我 CDN；搜索与元数据走华为。
 const axios = require('axios');
-const PLATFORM = 'huawei';
+const PLATFORM = '华为';
 const SOURCE = 'huawei-own';
 const UA = 'Mozilla/5.0 (Linux; Android 10; HarmonyOS) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36';
 const HW_SEARCH = 'https://api-drcn.music.dbankcloud.cn/music-search-service/v10/service/fuzzysearch';
@@ -164,4 +164,4 @@ module.exports = {
   importMusicItem,
 };
 
-if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.0.1"; module.exports.author = '平西散人'; }
+if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.0.2"; module.exports.author = '平西散人'; }

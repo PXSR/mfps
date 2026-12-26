@@ -1,5 +1,5 @@
-// 网易云 v1.0.1 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T10:23:29.297Z；源文件：musicfree-re/own/src/netease.js
+// 网易云 v1.0.2 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T10:35:42.192Z；源文件：musicfree-re/own/src/netease.js
 "use strict";
 Object.defineProperty(exports, "__esModule", {
     value: true
@@ -752,7 +752,7 @@ async function searchBase(query, page, type, v1 = "") {
     return res.data || res.result;
 }
 module.exports = {
-    platform: "网易音乐",
+    platform: "网易云",
     author: '反馈Q群@365976134',
     version: "2025.12.25",
     appVersion: ">0.4.0-alpha.0",
@@ -833,4 +833,5 @@ module.exports = {
     getLyric,
     getMusicComments,
 };
-if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.0.1"; module.exports.author = '平西散人'; }
+
+if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.0.2"; module.exports.author = '平西散人'; }

@@ -1,9 +1,9 @@
-// 酷我 v1.0.1 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T10:23:29.294Z；源文件：musicfree-re/own/src/kuwo.js
+// 酷我 v1.0.2 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T10:35:42.190Z；源文件：musicfree-re/own/src/kuwo.js
 // 酷我音乐 —— 官方 www.kuwo.cn 搜索 + nmobi.kuwo.cn 取链，无第三方中转。
 const axios = require('axios');
 
-const PLATFORM = 'kuwo';
+const PLATFORM = '酷我';
 const SEARCH_URL = 'https://www.kuwo.cn/search/searchMusicBykeyWord';
 const PLAY_URL = 'https://nmobi.kuwo.cn/mobi.s';
 const BANG_LIST_URL = 'http://wapi.kuwo.cn/api/pc/bang/list';
@@ -391,4 +391,4 @@ module.exports = {
   getLyric: async () => null,
 };
 
-if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.0.1"; module.exports.author = '平西散人'; }
+if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.0.2"; module.exports.author = '平西散人'; }

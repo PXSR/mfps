@@ -1,9 +1,9 @@
-// CCTV v1.0.1 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T10:23:29.291Z；源文件：musicfree-re/own/src/cctv.js
+// CCTV v1.0.2 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T10:35:42.187Z；源文件：musicfree-re/own/src/cctv.js
 // CCTV 听音 —— 使用 search.cctv.com / vdn.apps.cntv.cn 官方接口，无第三方中转。
 const axios = require('axios');
 
-const PLATFORM = 'cctv';
+const PLATFORM = 'CCTV';
 const SEARCH_URL = 'https://search.cctv.com/ifsearch.php';
 const INFO_URL = 'https://vdn.apps.cntv.cn/api/getIpadVideoInfo.do';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1';
@@ -154,4 +154,4 @@ module.exports = {
   getLyric: async () => null,
 };
 
-if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.0.1"; module.exports.author = '平西散人'; }
+if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.0.2"; module.exports.author = '平西散人'; }

@@ -1,10 +1,10 @@
-// QQ v1.0.1 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T10:23:29.293Z；源文件：musicfree-re/own/src/qq.js
+// QQ v1.0.2 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T10:35:42.189Z；源文件：musicfree-re/own/src/qq.js
 // QQ音乐（自建）：官方搜索 + CgiGetVkey 取链；免费曲可播，VIP 返回 null。
 const axios = require('axios');
 const CryptoJS = require('crypto-js');
 
-const PLATFORM = 'qq';
+const PLATFORM = 'QQ';
 const SOURCE = 'qq-own';
 const SEARCH_URL = 'https://c.y.qq.com/soso/fcgi-bin/client_search_cp';
 const API_URL = 'https://u.y.qq.com/cgi-bin/musicu.fcg';
@@ -487,4 +487,4 @@ module.exports = {
   importMusicItem,
 };
 
-if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.0.1"; module.exports.author = '平西散人'; }
+if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.0.2"; module.exports.author = '平西散人'; }

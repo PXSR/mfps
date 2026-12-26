@@ -1,9 +1,9 @@
-// 汽水 v1.0.1 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T10:23:29.296Z；源文件：musicfree-re/own/src/qishui.js
+// 汽水 v1.0.2 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T10:35:42.191Z；源文件：musicfree-re/own/src/qishui.js
 // 汽水音乐（自建）：官方匿名车机搜索 + molan 明文解析；不经过 api.vsaa.cn 签名服务。
 const axios = require('axios');
 
-const PLATFORM = 'qishui';
+const PLATFORM = '汽水';
 const SOURCE = 'qishui-own';
 const SEARCH_URL = 'https://open.douyin.com/api/luna/v1/platform/search/';
 const RESOLVE_URL = 'http://molan.guoyue2010.cn/qishui2.php';
@@ -417,4 +417,4 @@ module.exports = {
   importMusicItem,
 };
 
-if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.0.1"; module.exports.author = '平西散人'; }
+if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.0.2"; module.exports.author = '平西散人'; }

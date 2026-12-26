@@ -1,10 +1,10 @@
-// 聚合 v1.3.1 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T10:23:29.296Z；源文件：musicfree-re/own/src/aggregate.js
+// 聚合 v1.3.2 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T10:35:42.191Z；源文件：musicfree-re/own/src/aggregate.js
 // 聚合插件：把搜索/取链/歌词转给 sidecar。
 // sidecar 复用 github.com/guohuiyuan/music-lib 的 5 个默认源。
 const axios = require('axios');
 
-const PLATFORM = 'aggregate';
+const PLATFORM = '聚合';
 const SOURCE = 'aggregate-own';
 const DEFAULT_SIDECAR = 'http://192.168.2.32:18080';
 
@@ -493,4 +493,4 @@ module.exports = {
   importMusicItem,
 };
 
-if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.3.1"; module.exports.author = '平西散人'; }
+if (typeof module !== 'undefined' && module.exports && (typeof module.exports === 'object' || typeof module.exports === 'function')) { module.exports.version = "1.3.2"; module.exports.author = '平西散人'; }

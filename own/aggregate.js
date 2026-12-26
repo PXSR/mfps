@@ -1,5 +1,5 @@
-// 聚合（自建） v1.2.1 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T08:55:40.981Z；源文件：musicfree-re/own/src/aggregate.js
+// 聚合（自建） v1.3.0 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
+// 生成时间：2026-12-26T09:04:11.932Z；源文件：musicfree-re/own/src/aggregate.js
 // 聚合插件（自建）：把搜索/取链/歌词转给局域网 sidecar。
 // sidecar 复用 github.com/guohuiyuan/music-lib 的 5 个默认源。
 const axios = require('axios');
@@ -344,41 +344,109 @@ async function getTopListDetail(item, page = 1) {
   };
 }
 
-async function getRecommendSheetTags() {
+let categoryCache = { at: 0, tags: null };
+
+function tagId(source, category) {
+  return `${source}:${category || ''}`;
+}
+
+function splitTagId(id) {
+  const s = String(id || '');
+  const i = s.indexOf(':');
+  if (i < 0) return { source: s, category: '' };
+  return { source: s.slice(0, i), category: s.slice(i + 1) };
+}
+
+async function buildCategoryTags() {
+  const res = await axios.get(`${sidecarBase()}/api/categories`, {
+    headers: authHeaders(),
+    timeout: 30000,
+  });
+  const all = (res.data && res.data.categories) || [];
+  const groups = new Map();
+  for (const c of all) {
+    const groupTitle = `${sourceTitle(c.source)} · ${c.group || '其他'}`;
+    if (!groups.has(groupTitle)) groups.set(groupTitle, []);
+    groups.get(groupTitle).push({
+      id: tagId(c.source, c.id),
+      title: c.name,
+      source: c.source,
+      category: c.id,
+      count: c.count || 0,
+      hot: !!c.hot,
+    });
+  }
+  const hot = all
+    .filter((c) => c.hot && c.source === 'netease')
+    .slice(0, 12)
+    .map((c) => ({
+      id: tagId(c.source, c.id),
+      title: c.name,
+      source: c.source,
+      category: c.id,
+    }));
   return {
-    pinned: [{ id: 'all', title: '热门推荐' }],
-    data: [
-      {
-        title: '平台',
-        data: [
-          { id: 'netease', title: '网易云' },
-          { id: 'qq', title: 'QQ音乐' },
-          { id: 'kugou', title: '酷狗' },
-          { id: 'kuwo', title: '酷我' },
-        ],
-      },
-    ],
+    pinned: [{ id: 'all', title: '热门推荐' }, ...hot],
+    data: Array.from(groups, ([title, data]) => ({ title, data })),
   };
 }
 
+async function getRecommendSheetTags() {
+  const now = Date.now();
+  if (categoryCache.tags && now - categoryCache.at < 10 * 60 * 1000) {
+    return categoryCache.tags;
+  }
+  try {
+    const tags = await buildCategoryTags();
+    categoryCache = { at: now, tags };
+    return tags;
+  } catch (e) {
+    // 分类接口失败时退回最简单的推荐入口，避免整个推荐页不可用。
+    return {
+      pinned: [{ id: 'all', title: '热门推荐' }],
+      data: [],
+    };
+  }
+}
+
 async function getRecommendSheetsByTag(tag, page = 1) {
-  const tagId = String((tag && (tag.id || tag.title)) || 'all');
-  const source = ['netease', 'qq', 'kugou', 'kuwo'].includes(tagId) ? tagId : '';
+  const tagIdValue = String((tag && tag.id) || 'all');
+  if (tagIdValue === 'all') {
+    let res;
+    try {
+      res = await axios.get(`${sidecarBase()}/api/recommend`, {
+        headers: authHeaders(),
+        timeout: 30000,
+      });
+    } catch (e) {
+      throw apiError(e, '推荐歌单失败');
+    }
+    const all = ((res.data && res.data.results) || []).map(sheetItem);
+    const pageSize = 30;
+    const start = (Math.max(1, page) - 1) * pageSize;
+    const data = all.slice(start, start + pageSize);
+    return { isEnd: start + pageSize >= all.length, data };
+  }
+
+  const t = tag || {};
+  const parsed = splitTagId(tagIdValue);
+  const source = t.source || parsed.source;
+  const category = t.category !== undefined ? String(t.category) : parsed.category;
+  if (!source) {
+    throw new Error('推荐标签缺少 source');
+  }
   let res;
   try {
-    res = await axios.get(`${sidecarBase()}/api/recommend`, {
-      params: source ? { source } : {},
+    res = await axios.get(`${sidecarBase()}/api/category`, {
+      params: { source, id: category, page, limit: 30 },
       headers: authHeaders(),
       timeout: 30000,
     });
   } catch (e) {
-    throw apiError(e, '推荐歌单失败');
+    throw apiError(e, '分类歌单失败');
   }
-  const all = ((res.data && res.data.results) || []).map(sheetItem);
-  const pageSize = 30;
-  const start = (Math.max(1, page) - 1) * pageSize;
-  const data = all.slice(start, start + pageSize);
-  return { isEnd: start + pageSize >= all.length, data };
+  const data = ((res.data && res.data.results) || []).map(sheetItem);
+  return { isEnd: !res.data || res.data.isEnd !== false, data };
 }
 
 function importMusicItem(item) {

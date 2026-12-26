@@ -1,5 +1,5 @@
 // 网易云 v1.0.2 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T10:38:43.853Z；源文件：musicfree-re/own/src/netease.js
+// 生成时间：2026-12-26T10:48:04.215Z；源文件：musicfree-re/own/src/netease.js
 "use strict";
 Object.defineProperty(exports, "__esModule", {
     value: true

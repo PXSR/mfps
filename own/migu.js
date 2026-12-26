@@ -1,5 +1,5 @@
 // 咪咕 v1.0.2 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-26T10:38:43.849Z；源文件：musicfree-re/own/src/migu.js
+// 生成时间：2026-12-26T10:48:04.210Z；源文件：musicfree-re/own/src/migu.js
 // 咪咕音乐 —— 官方 pd/c.musicapp.migu.cn 接口；标准档无需登录。
 const axios = require('axios');
 
@@ -113,7 +113,7 @@ async function fetchPlay(raw, toneFlag) {
 }
 
 async function resolveRaw(item) {
-  const raw = item?.raw || {};
+  const raw = item?.raw || item?._src?.migu || {};
   if (raw.contentId && raw.copyrightId) return raw;
   // 旧备份只存了 contentId/歌名，没有 raw；按 id 重新搜索一次补全版权信息。
   const query = [item?.title, item?.artist].filter(Boolean).join(' ');

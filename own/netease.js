@@ -1,5 +1,5 @@
 // 网易音乐（自建） v2025.12.25 — 自建 MusicFree 插件；优先官方接口，第三方中转在描述中标注。
-// 生成时间：2026-12-25T08:43:15.202Z；源文件：musicfree-re/own/src/netease.js
+// 生成时间：2026-12-26T07:50:17.476Z；源文件：musicfree-re/own/src/netease.js
 "use strict";
 Object.defineProperty(exports, "__esModule", {
     value: true

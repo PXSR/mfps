@@ -56,6 +56,12 @@
       "description": "汽水官方匿名搜索；播放/歌词经 molan 明文解析（单一中转）。"
     },
     {
+      "name": "聚合（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/aggregate.js",
+      "version": "1.0.0",
+      "description": "并发搜索网易/QQ/酷狗/酷我/咪咕，按匹配度和码率选源；需局域网 sidecar。"
+    },
+    {
       "name": "网易音乐（自建）",
       "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@main/own/netease.js",
       "version": "2025.12.25",

@@ -2,28 +2,16 @@
   "desc": "自建 MusicFree 插件（优先官方接口，第三方依赖逐项标注）",
   "plugins": [
     {
-      "name": "喜马拉雅（自建）",
-      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@c484873/own/ximalaya.js?v=1.0.1",
-      "version": "1.0.1",
-      "description": "官方搜索/播放，xmcdn CDN，无第三方中转。"
+      "name": "聚合（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@c484873/own/aggregate.js?v=1.3.1",
+      "version": "1.3.1",
+      "description": "并发搜索网易/QQ/酷狗/酷我/咪咕；支持歌曲/专辑/歌手/歌单/榜单/分类推荐歌单，按匹配度和码率选源；需局域网 sidecar。"
     },
     {
-      "name": "CCTV听音（自建）",
-      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@c484873/own/cctv.js?v=1.0.1",
-      "version": "1.0.1",
-      "description": "CCTV 官方搜索 + 音频 HLS，无第三方中转。"
-    },
-    {
-      "name": "咪咕音乐（自建）",
-      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@c484873/own/migu.js?v=1.0.1",
-      "version": "1.0.1",
-      "description": "咪咕官方搜索/播放/歌词；标准档免登录。"
-    },
-    {
-      "name": "酷狗音乐（自建）",
-      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@c484873/own/kugou.js?v=1.2.7",
-      "version": "1.2.7",
-      "description": "酷狗官方 gateway 搜索/取链 + 酷我官方回退；榜单/分类歌单；官方歌词。"
+      "name": "网易音乐（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@c484873/own/netease.js?v=2026.12.26",
+      "version": "2026.12.26",
+      "description": "网易官方 EAPI；免费曲直连，VIP 需用户填 MUSIC_U（不再强制试听）。"
     },
     {
       "name": "QQ音乐（自建）",
@@ -32,10 +20,10 @@
       "description": "QQ 官方搜索 + CgiGetVkey；榜单/分类歌单；免费曲可播，VIP 返回空。"
     },
     {
-      "name": "华为音乐（自建）",
-      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@c484873/own/huawei.js?v=1.0.1",
-      "version": "1.0.1",
-      "description": "华为官方搜索，播放走酷我官方取链（华为无直连音频）。"
+      "name": "酷狗音乐（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@c484873/own/kugou.js?v=1.2.7",
+      "version": "1.2.7",
+      "description": "酷狗官方 gateway 搜索/取链 + 酷我官方回退；榜单/分类歌单；官方歌词。"
     },
     {
       "name": "酷我音乐（自建）",
@@ -56,16 +44,28 @@
       "description": "汽水官方匿名搜索 + 官方榜单/分类歌单；播放/歌词经 molan 明文解析（单一中转）。"
     },
     {
-      "name": "聚合（自建）",
-      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@c484873/own/aggregate.js?v=1.3.1",
-      "version": "1.3.1",
-      "description": "并发搜索网易/QQ/酷狗/酷我/咪咕；支持歌曲/专辑/歌手/歌单/榜单/分类推荐歌单，按匹配度和码率选源；需局域网 sidecar。"
+      "name": "华为音乐（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@c484873/own/huawei.js?v=1.0.1",
+      "version": "1.0.1",
+      "description": "华为官方搜索，播放走酷我官方取链（华为无直连音频）。"
     },
     {
-      "name": "网易音乐（自建）",
-      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@c484873/own/netease.js?v=2026.12.26",
-      "version": "2026.12.26",
-      "description": "网易官方 EAPI；免费曲直连，VIP 需用户填 MUSIC_U（不再强制试听）。"
+      "name": "咪咕音乐（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@c484873/own/migu.js?v=1.0.1",
+      "version": "1.0.1",
+      "description": "咪咕官方搜索/播放/歌词；标准档免登录。"
+    },
+    {
+      "name": "喜马拉雅（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@c484873/own/ximalaya.js?v=1.0.1",
+      "version": "1.0.1",
+      "description": "官方搜索/播放，xmcdn CDN，无第三方中转。"
+    },
+    {
+      "name": "CCTV听音（自建）",
+      "url": "https://cdn.jsdelivr.net/gh/PXSR/mfps@c484873/own/cctv.js?v=1.0.1",
+      "version": "1.0.1",
+      "description": "CCTV 官方搜索 + 音频 HLS，无第三方中转。"
     }
   ]
 }
